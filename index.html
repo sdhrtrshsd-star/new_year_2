@@ -1,0 +1,2294 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новорічний Пазл</title>
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at center, #0a0f25, #000);
+      overflow: hidden;
+      font-family: 'Arial', sans-serif;
+      color: white;
+      user-select: none;
+    }
+    h1 {
+      text-align: center;
+      margin-top: 10px;
+      position: absolute;
+      width: 100%;
+      z-index: 10;
+      text-shadow: 0 0 12px #4ad5ff;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    #message {
+      text-align: center;
+      font-size: 28px;
+      margin-top: 60px;
+      position: absolute;
+      width: 100%;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 1s;
+      text-shadow: 0 0 15px white;
+      font-weight: bold;
+    }
+    #shuffleBtn {
+      position: absolute;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      padding: 10px 25px;
+      font-size: 16px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 20px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s;
+    }
+    #shuffleBtn:hover {
+      transform: translateX(-50%) scale(1.05);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    #shuffleBtn:active {
+      transform: translateX(-50%) scale(0.95);
+    }
+    #puzzleCanvas {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      z-index: 15;
+      border-radius: 20px;
+      box-shadow: 0 0 50px rgba(255, 215, 0, 0.8);
+      transition: opacity 2s;
+    }
+    #planetInfo {
+      position: absolute;
+      top: 170px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      font-size: 16px;
+      color: #4ad5ff;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 8px 15px;
+      border-radius: 10px;
+      min-width: 250px;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .swap-container {
+      position: absolute;
+      top: 210px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .swap-btn {
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      border-radius: 15px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s;
+    }
+    .swap-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    }
+    .swap-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .swap-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    #swapLeftBtn {
+      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+    }
+    #swapRightBtn {
+      background: linear-gradient(135deg, #2196F3 0%, #0D47A1 100%);
+    }
+   
+    #santaWindow {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 1000px;
+      height: 750px;
+      background: rgba(0, 0, 0, 0.97);
+      z-index: 100;
+      border-radius: 20px;
+      box-shadow: 0 0 80px rgba(255, 0, 0, 0.8);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s, visibility 0.5s;
+      overflow: hidden;
+      border: 3px solid #ff0000;
+    }
+   
+    #santaWindow.active {
+      opacity: 1;
+      visibility: visible;
+    }
+   
+    #santa3dContainer {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: linear-gradient(to bottom, #001122 0%, #000811 30%, #000000 100%);
+    }
+   
+    #santa3dCanvas {
+      width: 100%;
+      height: 100%;
+    }
+   
+    .santa-title {
+      position: absolute;
+      top: 20px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 32px;
+      color: #ff0000;
+      text-shadow: 0 0 25px #ff0000, 0 0 50px #ff4444;
+      z-index: 101;
+      font-weight: bold;
+      animation: titleGlow 2s infinite alternate;
+      background: linear-gradient(90deg, #ff0000, #ff8800, #ffff00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+   
+    @keyframes titleGlow {
+      0% { text-shadow: 0 0 20px #ff0000, 0 0 40px #ff4444; }
+      100% { text-shadow: 0 0 30px #ff0000, 0 0 60px #ff4444, 0 0 80px #ff8888; }
+    }
+   
+    #closeSantaBtn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 102;
+      background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+      border: 2px solid #ffcc00;
+      color: white;
+      font-size: 22px;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+      font-weight: bold;
+    }
+   
+    #closeSantaBtn:hover {
+      background: linear-gradient(135deg, #ff3333 0%, #ff0000 100%);
+      transform: scale(1.15) rotate(90deg);
+      box-shadow: 0 0 30px rgba(255, 0, 0, 1);
+    }
+   
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      color: #4ad5ff;
+      z-index: 103;
+      text-shadow: 0 0 10px #4ad5ff;
+    }
+   
+    .new-year-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 90px;
+      color: #FFD700;
+      text-shadow: 0 0 40px #ff0000, 0 0 80px #ff4444, 0 0 120px #ff8888;
+      z-index: 104;
+      font-weight: bold;
+      text-align: center;
+      animation: newYearGlow 3s infinite alternate;
+      opacity: 1;
+      transition: opacity 1s;
+      background: linear-gradient(45deg, #FFD700, #FF6B6B, #4ECDC4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      padding: 20px;
+    }
+   
+    .new-year-text.fade-out {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.8);
+    }
+   
+    @keyframes newYearGlow {
+      0% {
+        text-shadow: 0 0 40px #ff0000, 0 0 80px #ff4444, 0 0 120px #ff8888;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        text-shadow: 0 0 60px #ff0000, 0 0 120px #ff4444, 0 0 180px #ff8888;
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+    }
+   
+    #musicToggleBtn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      background: linear-gradient(135deg, #ff3333 0%, #cc0000 100%);
+      border: none;
+      color: white;
+      font-size: 26px;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffcc00;
+    }
+   
+    #musicToggleBtn:hover {
+      background: linear-gradient(135deg, #ff5555 0%, #ff0000 100%);
+      transform: scale(1.15);
+      box-shadow: 0 0 30px rgba(255, 0, 0, 1);
+    }
+   
+    #musicToggleBtn.muted {
+      background: linear-gradient(135deg, #666666 0%, #333333 100%);
+    }
+   
+    #musicToggleBtn.muted:hover {
+      background: linear-gradient(135deg, #888888 0%, #555555 100%);
+    }
+   
+    .music-info {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 105;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #4ad5ff;
+      border-left: 3px solid #ff0000;
+      max-width: 250px;
+    }
+   
+    .music-title {
+      font-weight: bold;
+      color: #ffcc00;
+      margin-bottom: 5px;
+    }
+   
+    .santa-info-panel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 105;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 15px;
+      border-radius: 15px;
+      border: 2px solid #ff0000;
+      max-width: 280px;
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+    }
+   
+    .santa-info-title {
+      color: #ffcc00;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-align: center;
+      border-bottom: 1px solid #ff0000;
+      padding-bottom: 5px;
+    }
+   
+    .santa-info-item {
+      display: flex;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+   
+    .santa-info-icon {
+      margin-right: 10px;
+      font-size: 18px;
+    }
+   
+    .floating-text {
+      position: absolute;
+      z-index: 106;
+      color: #ffcc00;
+      font-weight: bold;
+      text-shadow: 0 0 10px #ff0000;
+      animation: floatUp 15s linear infinite;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+   
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100px) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+   
+    .christmas-lights {
+      position: absolute;
+      z-index: 110;
+      width: 100%;
+      height: 30px;
+      top: 0;
+      left: 0;
+      overflow: hidden;
+    }
+   
+    .light {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      animation: lightBlink 1.5s infinite alternate;
+    }
+   
+    @keyframes lightBlink {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <h1>🌟 Новорічний Пазл: Розставте планети в правильному порядку! 🌟</h1>
+  <button id="shuffleBtn">🔄 Перемішати планети</button>
+  <div id="message">🎉 Правильно! Маршрут Діда Мороза відновлено! ❄️</div>
+  <div id="planetInfo"></div>
+  <div class="swap-container" id="swapContainer">
+    <button class="swap-btn" id="swapLeftBtn">⬅️ Поміняти вліво</button>
+    <button class="swap-btn" id="swapRightBtn">Поміняти вправо ➡️</button>
+  </div>
+  <canvas id="puzzleCanvas"></canvas>
+ 
+  <audio id="backgroundMusic" loop preload="auto">
+    <source src="https://www.singing-bell.com/wp-content/uploads/2014/11/Let-it-Snow-Let-it-Snow-Singing-Bell.mp3" type="audio/mpeg">
+  </audio>
+ 
+  <div id="santaWindow">
+    <div class="loading">🎅 Завантаження зимової казки... ❄️✨</div>
+    <div class="new-year-text">З НОВИМ РОКОМ! 🎄</div>
+   
+    <div class="christmas-lights" id="topLights"></div>
+   
+    <div class="santa-info-panel">
+      <div class="santa-info-title">🎅 Дід Мороз</div>
+      <div class="santa-info-item">
+        <span class="santa-info-icon">🛷</span>
+        <span>Швидкість: <span id="santaSpeed">12.5</span> км/год</span>
+      </div>
+      <div class="santa-info-item">
+        <span class="santa-info-icon">🎁</span>
+        <span>Подарунків: <span id="giftCount">9</span> шт.</span>
+      </div>
+      <div class="santa-info-item">
+        <span class="santa-info-icon">🦌</span>
+        <span>Оленів: <span id="reindeerCount">2</span> шт.</span>
+      </div>
+      <div class="santa-info-item">
+        <span class="santa-info-icon">🌨️</span>
+        <span>Температура: <span id="temperature">-15</span>°C</span>
+      </div>
+      <div class="santa-info-item">
+        <span class="santa-info-icon">⏱️</span>
+        <span>До Нового Року: <span id="countdown">0</span> д.</span>
+      </div>
+    </div>
+   
+    <div class="music-info">
+      <div class="music-title">🎵 Dean Martin - Let It Snow</div>
+      <div>Класична різдвяна пісня</div>
+      <div style="font-size: 12px; margin-top: 5px; color: #88ccff;">Натисніть кнопку 🎵 для управління</div>
+    </div>
+   
+    <div id="santa3dContainer">
+      <button id="closeSantaBtn">✕</button>
+      <canvas id="santa3dCanvas"></canvas>
+    </div>
+  </div>
+ 
+  <button id="musicToggleBtn">🎵</button>
+ 
+  <script>
+    let scene, camera, renderer, controls;
+    let santaScene, santaCamera, santaRenderer, santaControls;
+    let planets = [];
+    let sun;
+    let selectedPlanet = null;
+    let raycaster, mouse;
+    let snowParticles = null;
+    let stars;
+    let spaceships = [];
+    let asteroids = [];
+    let comets = [];
+    let satellites = [];
+    const positions = [-35, -25, -15, -5, 5, 15, 25, 35];
+    let isCompleted = false;
+    let highlightMeshes = {};
+   
+    let santaModel = null;
+    let santaSleigh = null;
+    let santaGifts = [];
+    let reindeers = [];
+    let clock = new THREE.Clock();
+    let particleSystem = null;
+    let magicLights = [];
+    let autoWaveInterval = null;
+    let floatingTexts = [];
+    let christmasLights = [];
+    let fireplace = null;
+    let christmasTree = null;
+    let snowman = null;
+    let candyCanes = [];
+   
+    let backgroundMusic;
+    let isMusicPlaying = true;
+    const planetData = [
+      { name: 'Меркурій', order: 1, texture: 'https://www.solarsystemscope.com/textures/download/2k_mercury.jpg', radius: 1.0, rotationSpeed: 0.005, color: 0x8c7853 },
+      { name: 'Венера', order: 2, texture: 'https://www.solarsystemscope.com/textures/download/2k_venus_atmosphere.jpg', radius: 1.5, rotationSpeed: 0.003, color: 0xffc649 },
+      { name: 'Земля', order: 3, texture: 'https://www.solarsystemscope.com/textures/download/2k_earth_daymap.jpg', radius: 1.6, rotationSpeed: 0.01, color: 0x4169e1 },
+      { name: 'Марс', order: 4, texture: 'https://www.solarsystemscope.com/textures/download/2k_mars.jpg', radius: 1.4, rotationSpeed: 0.008, color: 0xcd5c5c },
+      { name: 'Юпітер', order: 5, texture: 'https://www.solarsystemscope.com/textures/download/2k_jupiter.jpg', radius: 3.0, rotationSpeed: 0.02, color: 0xdaa520 },
+      { name: 'Сатурн', order: 6, texture: 'https://www.solarsystemscope.com/textures/download/2k_saturn.jpg', radius: 2.8, rotationSpeed: 0.015, hasRing: true, color: 0xf4a460 },
+      { name: 'Уран', order: 7, texture: 'https://www.solarsystemscope.com/textures/download/2k_uranus.jpg', radius: 2.2, rotationSpeed: 0.007, hasRing: true, color: 0x4fd0e7 },
+      { name: 'Нептун', order: 8, texture: 'https://www.solarsystemscope.com/textures/download/2k_neptune.jpg', radius: 2.1, rotationSpeed: 0.006, color: 0x4166f5 }
+    ];
+    function initMusic() {
+      backgroundMusic = document.getElementById('backgroundMusic');
+      backgroundMusic.volume = 0.7;
+     
+      const playMusic = () => {
+        if (isMusicPlaying && backgroundMusic.paused) {
+          backgroundMusic.play().catch(e => {
+            console.log("Автоматичне відтворення заблоковано, очікуємо взаємодії...");
+          });
+        }
+      };
+     
+      setTimeout(playMusic, 1000);
+     
+      document.addEventListener('click', () => {
+        if (isMusicPlaying && backgroundMusic.paused) {
+          backgroundMusic.play().catch(e => {
+            console.log("Проблема з відтворенням музики:", e);
+          });
+        }
+      });
+     
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      musicToggleBtn.addEventListener('click', toggleMusic);
+     
+      updateMusicButton();
+    }
+   
+    function toggleMusic() {
+      isMusicPlaying = !isMusicPlaying;
+     
+      if (isMusicPlaying) {
+        backgroundMusic.play().catch(e => console.log("Проблема з відтворенням:", e));
+      } else {
+        backgroundMusic.pause();
+      }
+     
+      updateMusicButton();
+      addFloatingText(isMusicPlaying ? "🎵 Музика увімкнена!" : "🔇 Музика вимкнена", isMusicPlaying ? "#4ad5ff" : "#ff5555");
+    }
+   
+    function updateMusicButton() {
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      if (isMusicPlaying) {
+        musicToggleBtn.classList.remove('muted');
+        musicToggleBtn.innerHTML = '🎵';
+        musicToggleBtn.title = "Вимкнути музику";
+      } else {
+        musicToggleBtn.classList.add('muted');
+        musicToggleBtn.innerHTML = '🔇';
+        musicToggleBtn.title = "Увімкнути музику";
+      }
+    }
+   
+    function addFloatingText(text, color = "#ffcc00") {
+      const floatingText = document.createElement('div');
+      floatingText.className = 'floating-text';
+      floatingText.textContent = text;
+      floatingText.style.color = color;
+      floatingText.style.left = Math.random() * 80 + 10 + '%';
+      floatingText.style.fontSize = (Math.random() * 10 + 16) + 'px';
+     
+      document.getElementById('santaWindow').appendChild(floatingText);
+     
+      floatingTexts.push(floatingText);
+     
+      setTimeout(() => {
+        if (floatingText.parentNode) {
+          floatingText.parentNode.removeChild(floatingText);
+        }
+        floatingTexts = floatingTexts.filter(t => t !== floatingText);
+      }, 15000);
+    }
+   
+    function createChristmasLights() {
+      const topLights = document.getElementById('topLights');
+      const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+     
+      for (let i = 0; i < 20; i++) {
+        const light = document.createElement('div');
+        light.className = 'light';
+        light.style.left = (i * 5) + '%';
+        light.style.backgroundColor = colors[i % colors.length];
+        light.style.animationDelay = (i * 0.2) + 's';
+        topLights.appendChild(light);
+        christmasLights.push(light);
+      }
+    }
+   
+    function updateInfoPanel() {
+      const now = new Date();
+      const newYear = new Date(now.getFullYear() + 1, 0, 1);
+      const daysLeft = Math.ceil((newYear - now) / (1000 * 60 * 60 * 24));
+     
+      document.getElementById('countdown').textContent = daysLeft;
+      const temp = -10 - Math.random() * 10;
+      document.getElementById('temperature').textContent = temp.toFixed(1);
+      const speed = 10 + Math.random() * 5;
+      document.getElementById('santaSpeed').textContent = speed.toFixed(1);
+     
+      if (Math.random() > 0.7) {
+        const messages = ["🎄 Веселих свят!", "🎁 Бажаю щастя!", "❄️ Нехай сніжить!", "🦌 Олені готові!", "🌟 Зірок на небі!", "🍪 Пекуть печиво!", "🔥 Гарячого какао!", "✨ Чарівних моментів!"];
+        addFloatingText(messages[Math.floor(Math.random() * messages.length)]);
+      }
+    }
+    function init() {
+      initMusic();
+      createChristmasLights();
+     
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+      camera.position.set(0, 15, 55);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x000000);
+      document.body.insertBefore(renderer.domElement, document.body.firstChild);
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enablePan = false;
+      controls.minDistance = 25;
+      controls.maxDistance = 120;
+      controls.maxPolarAngle = Math.PI / 2;
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+      scene.add(ambientLight);
+      const pointLight = new THREE.PointLight(0xffffff, 1.5, 1000);
+      pointLight.position.set(-50, 20, 50);
+      scene.add(pointLight);
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      directionalLight.position.set(50, 50, 50);
+      scene.add(directionalLight);
+      addStars();
+      addSun();
+      addSpaceships();
+      addAsteroids();
+      addComets();
+      addSatellites();
+      createPlanets();
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+      renderer.domElement.addEventListener('click', onDocumentClick);
+      renderer.domElement.addEventListener('mousemove', onDocumentMouseMove);
+     
+      document.getElementById('swapLeftBtn').addEventListener('click', () => swapWithNeighbor('left'));
+      document.getElementById('swapRightBtn').addEventListener('click', () => swapWithNeighbor('right'));
+     
+      document.getElementById('closeSantaBtn').addEventListener('click', closeSantaWindow);
+     
+      window.addEventListener('resize', onWindowResize);
+      document.getElementById('shuffleBtn').addEventListener('click', shufflePlanets);
+      animate();
+    }
+    function createHighlight(planet) {
+      const geometry = new THREE.SphereGeometry(planet.geometry.parameters.radius * 1.3, 32, 32);
+      const material = new THREE.MeshBasicMaterial({
+        color: 0x00ff00,
+        transparent: true,
+        opacity: 0.4,
+        side: THREE.BackSide,
+        wireframe: true
+      });
+      const highlight = new THREE.Mesh(geometry, material);
+      highlight.visible = false;
+      planet.add(highlight);
+      return highlight;
+    }
+    function onDocumentClick(event) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+     
+      raycaster.setFromCamera(mouse, camera);
+     
+      const intersects = raycaster.intersectObjects(scene.children, true);
+     
+      if (intersects.length > 0) {
+        let planet = null;
+        for (const intersect of intersects) {
+          let obj = intersect.object;
+          while (obj) {
+            if (obj.userData && obj.userData.order) {
+              planet = obj;
+              break;
+            }
+            obj = obj.parent;
+          }
+          if (planet) break;
+        }
+       
+        if (planet) {
+          selectPlanet(planet);
+        }
+      }
+    }
+    function selectPlanet(planet) {
+      if (selectedPlanet === planet) return;
+     
+      if (selectedPlanet && highlightMeshes[selectedPlanet.uuid]) {
+        highlightMeshes[selectedPlanet.uuid].visible = false;
+      }
+     
+      selectedPlanet = planet;
+     
+      if (highlightMeshes[planet.uuid]) {
+        highlightMeshes[planet.uuid].visible = true;
+        highlightMeshes[planet.uuid].material.color.setHex(0x00ffff);
+      }
+     
+      const planetInfo = document.getElementById('planetInfo');
+      const swapContainer = document.getElementById('swapContainer');
+     
+      planetInfo.textContent = `🌍 Вибрано: ${planet.userData.name} (Порядок: ${planet.userData.order})`;
+      planetInfo.style.opacity = 1;
+      swapContainer.style.opacity = 1;
+     
+      updateSwapButtons();
+    }
+    function findNeighbor(direction) {
+      if (!selectedPlanet) return null;
+     
+      let neighbor = null;
+      let minDistance = Infinity;
+     
+      planets.forEach(planet => {
+        if (planet === selectedPlanet) return;
+       
+        const distance = Math.abs(planet.position.x - selectedPlanet.position.x);
+       
+        if (direction === 'left' && planet.position.x < selectedPlanet.position.x) {
+          if (distance < minDistance) {
+            minDistance = distance;
+            neighbor = planet;
+          }
+        } else if (direction === 'right' && planet.position.x > selectedPlanet.position.x) {
+          if (distance < minDistance) {
+            minDistance = distance;
+            neighbor = planet;
+          }
+        }
+      });
+     
+      return neighbor;
+    }
+    function updateSwapButtons() {
+      const leftBtn = document.getElementById('swapLeftBtn');
+      const rightBtn = document.getElementById('swapRightBtn');
+     
+      const leftNeighbor = findNeighbor('left');
+      const rightNeighbor = findNeighbor('right');
+     
+      if (leftNeighbor) {
+        leftBtn.disabled = false;
+        leftBtn.title = `Поміняти з ${leftNeighbor.userData.name}`;
+      } else {
+        leftBtn.disabled = true;
+        leftBtn.title = 'Немає сусіда зліва';
+      }
+     
+      if (rightNeighbor) {
+        rightBtn.disabled = false;
+        rightBtn.title = `Поміняти з ${rightNeighbor.userData.name}`;
+      } else {
+        rightBtn.disabled = true;
+        rightBtn.title = 'Немає сусіда справа';
+      }
+    }
+    function swapWithNeighbor(direction) {
+      if (!selectedPlanet) return;
+     
+      const neighbor = findNeighbor(direction);
+      if (neighbor) {
+        swapPlanetsWithAnimation(selectedPlanet, neighbor);
+       
+        setTimeout(() => {
+          updateSwapButtons();
+        }, 600);
+      }
+    }
+    function onDocumentMouseMove(event) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+     
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(scene.children, true);
+     
+      planets.forEach(planet => {
+        if (highlightMeshes[planet.uuid] && planet !== selectedPlanet) {
+          highlightMeshes[planet.uuid].visible = false;
+        }
+      });
+     
+      if (intersects.length > 0) {
+        let hoveredPlanet = null;
+        for (const intersect of intersects) {
+          let obj = intersect.object;
+          while (obj) {
+            if (obj.userData && obj.userData.order) {
+              hoveredPlanet = obj;
+              break;
+            }
+            obj = obj.parent;
+          }
+          if (hoveredPlanet) break;
+        }
+       
+        if (hoveredPlanet && hoveredPlanet !== selectedPlanet && highlightMeshes[hoveredPlanet.uuid]) {
+          highlightMeshes[hoveredPlanet.uuid].visible = true;
+          highlightMeshes[hoveredPlanet.uuid].material.color.setHex(0x00ff00);
+        }
+      }
+    }
+    function swapPlanetsWithAnimation(planet1, planet2) {
+      const pos1 = planet1.position.clone();
+      const pos2 = planet2.position.clone();
+     
+      const duration = 600;
+      const startTime = Date.now();
+     
+      if (highlightMeshes[planet1.uuid]) highlightMeshes[planet1.uuid].visible = false;
+      if (highlightMeshes[planet2.uuid]) highlightMeshes[planet2.uuid].visible = false;
+     
+      function animateSwap() {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+       
+        const easeProgress = 1 - Math.pow(1 - progress, 3);
+        const midY = 12;
+        const midProgress = 0.5;
+       
+        if (progress <= midProgress) {
+          const upProgress = progress / midProgress;
+          const upEase = 1 - Math.pow(1 - upProgress, 2);
+          planet1.position.y = pos1.y + midY * upEase;
+          planet1.position.x = pos1.x + (pos2.x - pos1.x) * upProgress * 0.5;
+        } else {
+          const downProgress = (progress - midProgress) / (1 - midProgress);
+          const downEase = 1 - Math.pow(1 - downProgress, 2);
+          planet1.position.y = pos1.y + midY * (1 - downEase);
+          planet1.position.x = pos2.x - (pos2.x - pos1.x) * (1 - downProgress) * 0.5;
+        }
+       
+        if (progress <= midProgress) {
+          const upProgress = progress / midProgress;
+          const upEase = 1 - Math.pow(1 - upProgress, 2);
+          planet2.position.y = pos2.y + midY * upEase;
+          planet2.position.x = pos2.x - (pos2.x - pos1.x) * upProgress * 0.5;
+        } else {
+          const downProgress = (progress - midProgress) / (1 - midProgress);
+          const downEase = 1 - Math.pow(1 - downProgress, 2);
+          planet2.position.y = pos2.y + midY * (1 - downEase);
+          planet2.position.x = pos1.x + (pos2.x - pos1.x) * (1 - downProgress) * 0.5;
+        }
+       
+        if (progress < 1) {
+          requestAnimationFrame(animateSwap);
+        } else {
+          planet1.position.copy(pos2);
+          planet2.position.copy(pos1);
+          planet1.position.y = 0;
+          planet2.position.y = 0;
+         
+          if (highlightMeshes[planet1.uuid] && selectedPlanet === planet1) {
+            highlightMeshes[planet1.uuid].visible = true;
+          }
+         
+          checkOrder();
+        }
+      }
+     
+      animateSwap();
+    }
+    function createPlanets() {
+      const textureLoader = new THREE.TextureLoader();
+      textureLoader.crossOrigin = 'anonymous';
+      const shuffledData = [...planetData].sort(() => Math.random() - 0.5);
+     
+      shuffledData.forEach((data, index) => {
+        const geometry = new THREE.SphereGeometry(data.radius, 64, 64);
+        const material = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 15, specular: 0x444444 });
+        const planet = new THREE.Mesh(geometry, material);
+        planet.position.set(positions[index], 0, 0);
+       
+        textureLoader.load(data.texture, function(texture) {
+          texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+          planet.material.map = texture;
+          planet.material.needsUpdate = true;
+        }, undefined, function() {
+          planet.material.color.setHex(data.color);
+        });
+       
+        planet.userData = {
+          order: data.order,
+          rotationSpeed: data.rotationSpeed,
+          name: data.name
+        };
+        scene.add(planet);
+        planets.push(planet);
+        const highlight = createHighlight(planet);
+        highlightMeshes[planet.uuid] = highlight;
+        const label = createLabel(data.name);
+        label.position.set(0, data.radius + 2.5, 0);
+        planet.add(label);
+        if (data.hasRing) {
+          const ringTextureUrl = data.name === 'Сатурн' ? 'https://www.solarsystemscope.com/textures/download/2k_saturn_ring_alpha.png' : 'https://www.solarsystemscope.com/textures/download/2k_uranus_ring_transparency.png';
+          const innerRadius = data.name === 'Сатурн' ? data.radius * 1.2 : data.radius * 1.1;
+          const outerRadius = data.name === 'Сатурн' ? data.radius * 2.2 : data.radius * 1.5;
+          const ringGeometry = new THREE.RingGeometry(innerRadius, outerRadius, 128);
+          const ringMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.7 });
+          textureLoader.load(ringTextureUrl, function(texture) {
+            ringMaterial.map = texture;
+            ringMaterial.needsUpdate = true;
+          });
+          const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+          ring.rotation.x = Math.PI / 2;
+          planet.add(ring);
+        }
+        const glowGeometry = new THREE.SphereGeometry(data.radius * 1.15, 32, 32);
+        const glowMaterial = new THREE.MeshBasicMaterial({ color: data.color, transparent: true, opacity: 0.15, side: THREE.BackSide });
+        const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+        planet.add(glow);
+      });
+    }
+    function createLabel(text) {
+      const canvas = document.createElement('canvas');
+      const size = 512;
+      canvas.width = size;
+      canvas.height = size / 2;
+      const context = canvas.getContext('2d');
+      context.fillStyle = 'rgba(0,0,0,0.5)';
+      context.fillRect(0, 0, size, size / 2);
+      context.font = 'bold 48px Arial';
+      context.fillStyle = 'white';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(text, size / 2, size / 4);
+      const texture = new THREE.CanvasTexture(canvas);
+      const spriteMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true });
+      const sprite = new THREE.Sprite(spriteMaterial);
+      sprite.scale.set(10, 5, 1);
+      return sprite;
+    }
+    function shufflePlanets() {
+      if (isCompleted) return;
+      const shuffledPositions = [...positions].sort(() => Math.random() - 0.5);
+     
+      planets.forEach((planet, index) => {
+        const targetPosition = new THREE.Vector3(shuffledPositions[index], 0, 0);
+        animatePlanetToPosition(planet, targetPosition);
+      });
+     
+      if (selectedPlanet && highlightMeshes[selectedPlanet.uuid]) {
+        highlightMeshes[selectedPlanet.uuid].visible = false;
+      }
+      selectedPlanet = null;
+      document.getElementById('planetInfo').style.opacity = 0;
+      document.getElementById('swapContainer').style.opacity = 0;
+    }
+    function animatePlanetToPosition(planet, targetPosition) {
+      const startPosition = planet.position.clone();
+      const duration = 800;
+      const startTime = Date.now();
+     
+      function animate() {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+       
+        const easeProgress = 1 - Math.pow(1 - progress, 3);
+       
+        planet.position.x = startPosition.x + (targetPosition.x - startPosition.x) * easeProgress;
+        planet.position.y = startPosition.y + (targetPosition.y - startPosition.y) * easeProgress;
+        planet.position.z = startPosition.z + (targetPosition.z - startPosition.z) * easeProgress;
+       
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          planet.position.copy(targetPosition);
+        }
+      }
+     
+      animate();
+    }
+    function addStars() {
+      const starGeometry = new THREE.BufferGeometry();
+      const starVertices = [];
+      for (let i = 0; i < 8000; i++) {
+        starVertices.push(THREE.MathUtils.randFloatSpread(2000), THREE.MathUtils.randFloatSpread(2000), THREE.MathUtils.randFloatSpread(2000));
+      }
+      starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+      const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.3, transparent: true });
+      stars = new THREE.Points(starGeometry, starMaterial);
+      scene.add(stars);
+    }
+    function addSun() {
+      const sunGeometry = new THREE.SphereGeometry(6, 64, 64);
+      const textureLoader = new THREE.TextureLoader();
+      const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xfdb813 });
+      sun = new THREE.Mesh(sunGeometry, sunMaterial);
+      sun.position.set(-55, 0, 0);
+      scene.add(sun);
+      textureLoader.load('https://www.solarsystemscope.com/textures/download/2k_sun.jpg', function(texture) {
+        sun.material.map = texture;
+        sun.material.needsUpdate = true;
+      });
+      const glowGeometry = new THREE.SphereGeometry(8, 32, 32);
+      const glowMaterial = new THREE.MeshBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.3, side: THREE.BackSide });
+      const sunGlow = new THREE.Mesh(glowGeometry, glowMaterial);
+      sun.add(sunGlow);
+    }
+    function addSpaceships() {
+      for (let i = 0; i < 2; i++) {
+        const shipGroup = new THREE.Group();
+        const bodyGeometry = new THREE.CylinderGeometry(0.2, 0.3, 1.5, 8);
+        const bodyMaterial = new THREE.MeshPhongMaterial({ color: 0xcccccc, shininess: 100 });
+        const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        body.rotation.z = Math.PI / 2;
+        shipGroup.add(body);
+        const coneGeometry = new THREE.ConeGeometry(0.3, 0.8, 8);
+        const coneMaterial = new THREE.MeshPhongMaterial({ color: 0xff4444 });
+        const cone = new THREE.Mesh(coneGeometry, coneMaterial);
+        cone.rotation.z = -Math.PI / 2;
+        cone.position.x = 1;
+        shipGroup.add(cone);
+        shipGroup.position.set(Math.random() * 100 - 50, Math.random() * 40 - 20, Math.random() * 100 - 150);
+        shipGroup.userData = { speed: 0.1 + Math.random() * 0.2, direction: new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.2 - 0.1, Math.random() - 0.5).normalize() };
+        scene.add(shipGroup);
+        spaceships.push(shipGroup);
+      }
+    }
+    function addAsteroids() {
+      for (let i = 0; i < 20; i++) {
+        const size = Math.random() * 0.5 + 0.2;
+        const geometry = new THREE.DodecahedronGeometry(size, 0);
+        const material = new THREE.MeshPhongMaterial({ color: 0x8B7355, flatShading: true });
+        const asteroid = new THREE.Mesh(geometry, material);
+        asteroid.position.set(Math.random() * 200 - 100, Math.random() * 40 - 20, Math.random() * 200 - 200);
+        asteroid.userData = {
+          rotationSpeed: new THREE.Vector3(Math.random() * 0.02, Math.random() * 0.02, Math.random() * 0.02),
+          orbitSpeed: Math.random() * 0.001 + 0.0005,
+          orbitRadius: Math.random() * 50 + 30,
+          angle: Math.random() * Math.PI * 2
+        };
+        scene.add(asteroid);
+        asteroids.push(asteroid);
+      }
+    }
+    function addComets() {
+      for (let i = 0; i < 1; i++) {
+        const cometGroup = new THREE.Group();
+        const headGeometry = new THREE.SphereGeometry(0.4, 16, 16);
+        const headMaterial = new THREE.MeshBasicMaterial({ color: 0xaaddff });
+        const head = new THREE.Mesh(headGeometry, headMaterial);
+        cometGroup.add(head);
+        const tailGeometry = new THREE.ConeGeometry(0.3, 5, 8);
+        const tailMaterial = new THREE.MeshBasicMaterial({ color: 0x88ccff, transparent: true, opacity: 0.6 });
+        const tail = new THREE.Mesh(tailGeometry, tailMaterial);
+        tail.rotation.z = Math.PI / 2;
+        tail.position.x = -2.5;
+        cometGroup.add(tail);
+        cometGroup.position.set(Math.random() * 200 - 100, Math.random() * 60 - 30, -200 - Math.random() * 100);
+        cometGroup.userData = { speed: 0.3 + Math.random() * 0.4, startZ: cometGroup.position.z };
+        scene.add(cometGroup);
+        comets.push(cometGroup);
+      }
+    }
+    function addSatellites() {
+      for (let i = 0; i < 1; i++) {
+        const satGroup = new THREE.Group();
+        const bodyGeometry = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+        const bodyMaterial = new THREE.MeshPhongMaterial({ color: 0xffd700 });
+        const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        satGroup.add(body);
+        satGroup.position.set(Math.random() * 80 - 40, Math.random() * 20 + 10, Math.random() * 80 - 100);
+        satGroup.userData = { orbitSpeed: 0.005 + Math.random() * 0.005, orbitRadius: 40 + Math.random() * 20, angle: Math.random() * Math.PI * 2, rotationSpeed: 0.01 };
+        scene.add(satGroup);
+        satellites.push(satGroup);
+      }
+    }
+    function startSnow() {
+      const snowGeometry = new THREE.BufferGeometry();
+      const snowPositions = [];
+      const snowVelocities = [];
+      for (let i = 0; i < 1500; i++) {
+        snowPositions.push(THREE.MathUtils.randFloatSpread(200), 100 + Math.random() * 100, THREE.MathUtils.randFloatSpread(200));
+        snowVelocities.push(-0.1 - Math.random() * 0.15);
+      }
+      snowGeometry.setAttribute('position', new THREE.Float32BufferAttribute(snowPositions, 3));
+      snowGeometry.setAttribute('velocity', new THREE.Float32BufferAttribute(snowVelocities, 1));
+      const snowMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.4, transparent: true, opacity: 0.9 });
+      snowParticles = new THREE.Points(snowGeometry, snowMaterial);
+      scene.add(snowParticles);
+    }
+    function drawPuzzle() {
+      const canvas = document.getElementById('puzzleCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 800;
+      canvas.height = 600;
+     
+      const gradient = ctx.createRadialGradient(400, 300, 50, 400, 300, 400);
+      gradient.addColorStop(0, '#1a1a3e');
+      gradient.addColorStop(0.5, '#0f0f2e');
+      gradient.addColorStop(1, '#000000');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 800, 600);
+     
+      ctx.fillStyle = 'white';
+      for (let i = 0; i < 100; i++) {
+        ctx.fillRect(Math.random() * 800, Math.random() * 600, Math.random() * 2, Math.random() * 2);
+      }
+     
+      ctx.fillStyle = '#FFD700';
+      ctx.font = 'bold 60px Arial';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#ff3333';
+      ctx.lineWidth = 3;
+      ctx.strokeText('З Новим Роком!', 400, 100);
+      ctx.fillText('З Новим Роком!', 400, 100);
+      ctx.font = 'bold 28px Arial';
+      ctx.fillStyle = 'white';
+      ctx.fillText('🎄 Космічна подорож! 🚀', 400, 550);
+     
+      canvas.style.opacity = 1;
+    }
+    function checkOrder() {
+      const sortedPlanets = [...planets].sort((a, b) => a.position.x - b.position.x);
+      const currentOrders = sortedPlanets.map(p => p.userData.order);
+      const correctOrders = [1, 2, 3, 4, 5, 6, 7, 8];
+      if (JSON.stringify(currentOrders) === JSON.stringify(correctOrders) && !isCompleted) {
+        isCompleted = true;
+        document.getElementById('message').style.opacity = 1;
+        document.getElementById('shuffleBtn').style.display = 'none';
+        document.getElementById('planetInfo').style.opacity = 0;
+        document.getElementById('swapContainer').style.opacity = 0;
+        startSnow();
+       
+        if (isMusicPlaying && backgroundMusic.paused) {
+          backgroundMusic.play().catch(e => console.log("Проблема з відтворенням:", e));
+        }
+       
+        addFloatingText("🎉 Ура! Планети в порядку!", "#4ad5ff");
+       
+        setTimeout(() => {
+          drawPuzzle();
+          setTimeout(() => {
+            openSantaWindow();
+          }, 1000);
+        }, 800);
+        planets.forEach(planet => { planet.userData.rotationSpeed *= 2; });
+      }
+    }
+    function updateSnow() {
+      if (snowParticles) {
+        const positions = snowParticles.geometry.attributes.position;
+        const velocities = snowParticles.geometry.attributes.velocity;
+        for (let i = 0; i < positions.count; i++) {
+          positions.array[i * 3 + 1] += velocities.array[i];
+          if (positions.array[i * 3 + 1] < -50) {
+            positions.array[i * 3 + 1] = 100 + Math.random() * 50;
+            positions.array[i * 3] = THREE.MathUtils.randFloatSpread(200);
+            positions.array[i * 3 + 2] = THREE.MathUtils.randFloatSpread(200);
+          }
+        }
+        positions.needsUpdate = true;
+      }
+    }
+    function updateSpaceships() {
+      spaceships.forEach(ship => {
+        ship.position.add(ship.userData.direction.clone().multiplyScalar(ship.userData.speed));
+        ship.rotation.z += 0.01;
+        if (ship.position.length() > 200) {
+          ship.position.set(Math.random() * 100 - 50, Math.random() * 40 - 20, -150);
+        }
+      });
+    }
+    function updateAsteroids() {
+      asteroids.forEach(asteroid => {
+        asteroid.rotation.x += asteroid.userData.rotationSpeed.x;
+        asteroid.rotation.y += asteroid.userData.rotationSpeed.y;
+        asteroid.rotation.z += asteroid.userData.rotationSpeed.z;
+        asteroid.userData.angle += asteroid.userData.orbitSpeed;
+        asteroid.position.x = Math.cos(asteroid.userData.angle) * asteroid.userData.orbitRadius;
+        asteroid.position.z = Math.sin(asteroid.userData.angle) * asteroid.userData.orbitRadius - 100;
+      });
+    }
+    function updateComets() {
+      comets.forEach(comet => {
+        comet.position.z += comet.userData.speed;
+        comet.position.x += Math.sin(comet.position.z * 0.01) * 0.3;
+        if (comet.position.z > 100) {
+          comet.position.z = comet.userData.startZ;
+          comet.position.x = Math.random() * 200 - 100;
+          comet.position.y = Math.random() * 60 - 30;
+        }
+      });
+    }
+    function updateSatellites() {
+      satellites.forEach(sat => {
+        sat.userData.angle += sat.userData.orbitSpeed;
+        sat.position.x = Math.cos(sat.userData.angle) * sat.userData.orbitRadius;
+        sat.position.z = Math.sin(sat.userData.angle) * sat.userData.orbitRadius - 50;
+        sat.rotation.y += sat.userData.rotationSpeed;
+      });
+    }
+    function animate() {
+      requestAnimationFrame(animate);
+      planets.forEach(planet => {
+        if (planet.userData && planet.userData.rotationSpeed) {
+          planet.rotation.y += planet.userData.rotationSpeed;
+        }
+      });
+      if (sun) sun.rotation.y += 0.001;
+      if (stars) stars.rotation.y += 0.0001;
+      updateSpaceships();
+      updateAsteroids();
+      updateComets();
+      updateSatellites();
+      updateSnow();
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+    function initSantaScene() {
+      const canvas = document.getElementById('santa3dCanvas');
+     
+      santaScene = new THREE.Scene();
+      santaCamera = new THREE.PerspectiveCamera(50, 1000 / 750, 0.1, 1000);
+      santaCamera.position.set(0, 3, 12);
+     
+      santaRenderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true,
+        alpha: true
+      });
+      santaRenderer.setSize(1000, 750);
+      santaRenderer.setClearColor(0x000000, 0);
+      santaRenderer.shadowMap.enabled = true;
+      santaRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+     
+      santaControls = new THREE.OrbitControls(santaCamera, santaRenderer.domElement);
+      santaControls.enablePan = false;
+      santaControls.minDistance = 5;
+      santaControls.maxDistance = 25;
+      santaControls.maxPolarAngle = Math.PI / 2;
+      santaControls.enableDamping = true;
+      santaControls.dampingFactor = 0.05;
+     
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+      santaScene.add(ambientLight);
+     
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      directionalLight.position.set(8, 15, 8);
+      directionalLight.castShadow = true;
+      directionalLight.shadow.mapSize.width = 2048;
+      directionalLight.shadow.mapSize.height = 2048;
+      santaScene.add(directionalLight);
+     
+      const redLight = new THREE.PointLight(0xff0000, 2, 25);
+      redLight.position.set(0, 4, 4);
+      santaScene.add(redLight);
+     
+      const blueLight = new THREE.PointLight(0x0088ff, 1.5, 20);
+      blueLight.position.set(-5, 3, -2);
+      santaScene.add(blueLight);
+     
+      const greenLight = new THREE.PointLight(0x00ff00, 1.5, 20);
+      greenLight.position.set(5, 3, -2);
+      santaScene.add(greenLight);
+     
+      magicLights.push(redLight, blueLight, greenLight);
+     
+      const starGeometry = new THREE.BufferGeometry();
+      const starVertices = [];
+     
+      for (let i = 0; i < 5000; i++) {
+        starVertices.push(
+          THREE.MathUtils.randFloatSpread(300),
+          THREE.MathUtils.randFloatSpread(200),
+          THREE.MathUtils.randFloatSpread(300)
+        );
+      }
+     
+      starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+     
+      const starMaterial = new THREE.PointsMaterial({
+        size: 0.2,
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending
+      });
+     
+      const stars = new THREE.Points(starGeometry, starMaterial);
+      santaScene.add(stars);
+     
+      const floorGeometry = new THREE.PlaneGeometry(80, 80, 32, 32);
+      const floorTexture = new THREE.CanvasTexture(createSnowTexture());
+      const floorMaterial = new THREE.MeshStandardMaterial({
+        map: floorTexture,
+        color: 0xffffff,
+        roughness: 0.9,
+        metalness: 0.1
+      });
+      const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -3;
+      floor.receiveShadow = true;
+      santaScene.add(floor);
+     
+      for (let i = 0; i < 5; i++) {
+        const height = 10 + Math.random() * 15;
+        const width = 20 + Math.random() * 30;
+        const depth = 15 + Math.random() * 20;
+       
+        const geometry = new THREE.ConeGeometry(width, height, 4);
+        const material = new THREE.MeshStandardMaterial({
+          color: [0x8B4513, 0xA0522D, 0x696969][Math.floor(Math.random() * 3)],
+          roughness: 0.9
+        });
+       
+        const mountain = new THREE.Mesh(geometry, material);
+        mountain.position.set(
+          (Math.random() - 0.5) * 100,
+          -3 + height / 2,
+          -50 - Math.random() * 30
+        );
+        mountain.rotation.y = Math.random() * Math.PI;
+        mountain.castShadow = true;
+        mountain.receiveShadow = true;
+       
+        const snowGeometry = new THREE.SphereGeometry(width * 0.6, 8, 8);
+        const snowMaterial = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          roughness: 0.8
+        });
+        const snow = new THREE.Mesh(snowGeometry, snowMaterial);
+        snow.position.set(0, height / 2, 0);
+        mountain.add(snow);
+       
+        santaScene.add(mountain);
+      }
+     
+      createImprovedSanta();
+      createImprovedChristmasTree();
+      createSnowman();
+      createCandyCanes();
+      createFireplace();
+      createSnowParticlesSanta();
+     
+      document.querySelector('.loading').style.display = 'none';
+     
+      setInterval(updateInfoPanel, 2000);
+     
+      startAutoWaveAnimation();
+     
+      setTimeout(() => {
+        const newYearText = document.querySelector('.new-year-text');
+        newYearText.classList.add('fade-out');
+        addFloatingText("🎅 Дід Мороз залишається з вами!", "#ffcc00");
+        setTimeout(() => {
+          newYearText.style.display = 'none';
+        }, 1000);
+      }, 10000);
+     
+      function animateSanta() {
+        requestAnimationFrame(animateSanta);
+       
+        reindeers.forEach((reindeer, index) => {
+          reindeer.group.position.y = Math.sin(Date.now() * 0.001 + index) * 0.08;
+          reindeer.group.rotation.y += 0.002;
+          if (reindeer.head) {
+            reindeer.head.rotation.y = Math.sin(Date.now() * 0.002 + index) * 0.1;
+          }
+        });
+       
+        santaGifts.forEach((gift, index) => {
+          gift.rotation.y += 0.01;
+          gift.position.y = -2 + Math.sin(Date.now() * 0.001 + index * 1.5) * 0.3;
+        });
+       
+        if (santaSleigh) {
+          santaSleigh.position.y = -2 + Math.sin(Date.now() * 0.0015) * 0.1;
+          santaSleigh.rotation.y += 0.002;
+        }
+       
+        magicLights.forEach((light, index) => {
+          const time = Date.now() * 0.001;
+          light.position.x = Math.cos(time + index) * 4;
+          light.position.z = Math.sin(time + index) * 4;
+          light.intensity = 1 + Math.sin(time * 2 + index) * 0.5;
+        });
+       
+        candyCanes.forEach((cane, index) => {
+          cane.rotation.y += 0.005;
+          cane.position.y = -2 + Math.sin(Date.now() * 0.001 + index) * 0.2;
+        });
+       
+        if (snowman) {
+          snowman.rotation.y += 0.003;
+          snowman.position.y = -2 + Math.sin(Date.now() * 0.001) * 0.1;
+        }
+       
+        if (christmasTree) {
+          christmasTree.rotation.y += 0.001;
+        }
+       
+        // Постійний рух Санти
+        if (santaModel) {
+          santaModel.position.y = -2 + Math.sin(Date.now() * 0.002) * 0.05; // Легке підстрибування
+          santaModel.rotation.y = Math.sin(Date.now() * 0.001) * 0.05; // Легкий поворот
+        }
+       
+        santaControls.update();
+        santaRenderer.render(santaScene, santaCamera);
+      }
+     
+      animateSanta();
+    }
+   
+    function createSnowTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+     
+      const gradient = ctx.createLinearGradient(0, 0, 0, 512);
+      gradient.addColorStop(0, '#ffffff');
+      gradient.addColorStop(1, '#e6e6e6');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 512, 512);
+     
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 200; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const size = Math.random() * 3 + 1;
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+     
+      return canvas;
+    }
+   
+    function createImprovedSanta() {
+      santaModel = new THREE.Group();
+      santaModel.castShadow = true;
+     
+      // Більш детальне тіло
+      const bodyGeometry = new THREE.CylinderGeometry(1.0, 1.3, 2.0, 32); // Збільшена деталізація
+      const bodyMaterial = new THREE.MeshStandardMaterial({
+        color: 0xcc0000,
+        roughness: 0.7,
+        metalness: 0.1
+      });
+      const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+      body.position.y = 1.2;
+      body.scale.x = 1.2;
+      body.castShadow = true;
+      santaModel.add(body);
+     
+      // Детальна голова
+      const headGeometry = new THREE.SphereGeometry(0.8, 64, 64); // Збільшена деталізація
+      const headMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffccaa,
+        roughness: 0.8
+      });
+      const head = new THREE.Mesh(headGeometry, headMaterial);
+      head.position.y = 2.3;
+      head.castShadow = true;
+      santaModel.add(head);
+     
+      // Очі
+      const eyeGeometry = new THREE.SphereGeometry(0.1, 16, 16);
+      const eyeMaterial = new THREE.MeshStandardMaterial({
+        color: 0x000000
+      });
+     
+      const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+      leftEye.position.set(-0.3, 2.4, 0.7);
+      const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+      rightEye.position.set(0.3, 2.4, 0.7);
+      santaModel.add(leftEye, rightEye);
+     
+      // Брови
+      const eyebrowGeometry = new THREE.BoxGeometry(0.25, 0.04, 0.03);
+      const eyebrowMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff
+      });
+     
+      const leftEyebrow = new THREE.Mesh(eyebrowGeometry, eyebrowMaterial);
+      leftEyebrow.position.set(-0.3, 2.5, 0.65);
+      leftEyebrow.rotation.z = 0.2;
+      const rightEyebrow = new THREE.Mesh(eyebrowGeometry, eyebrowMaterial);
+      rightEyebrow.position.set(0.3, 2.5, 0.65);
+      rightEyebrow.rotation.z = -0.2;
+      santaModel.add(leftEyebrow, rightEyebrow);
+     
+      // Ніс
+      const noseGeometry = new THREE.ConeGeometry(0.22, 0.6, 16);
+      const noseMaterial = new THREE.MeshStandardMaterial({
+        color: 0xff6600,
+        roughness: 0.6
+      });
+      const nose = new THREE.Mesh(noseGeometry, noseMaterial);
+      nose.position.set(0, 2.2, 0.9);
+      nose.rotation.x = Math.PI / 6;
+      santaModel.add(nose);
+     
+      // Рот
+      const mouthGeometry = new THREE.TorusGeometry(0.18, 0.04, 16, 48, Math.PI);
+      const mouthMaterial = new THREE.MeshStandardMaterial({
+        color: 0x8b0000
+      });
+      const mouth = new THREE.Mesh(mouthGeometry, mouthMaterial);
+      mouth.position.set(0, 2.0, 0.85);
+      mouth.rotation.x = Math.PI / 8;
+      santaModel.add(mouth);
+     
+      // Борода з більше деталями
+      const beardGeometry = new THREE.ConeGeometry(0.9, 1.3, 32);
+      const beardMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 1,
+        transparent: true,
+        opacity: 0.9
+      });
+      const beard = new THREE.Mesh(beardGeometry, beardMaterial);
+      beard.position.set(0, 1.8, 0);
+      beard.rotation.x = Math.PI;
+      santaModel.add(beard);
+     
+      // Додаткова деталь бороди
+      const beardTuftGeometry = new THREE.SphereGeometry(0.4, 16, 16);
+      const beardTuft = new THREE.Mesh(beardTuftGeometry, beardMaterial);
+      beardTuft.position.set(0, 1.2, 0.3);
+      santaModel.add(beardTuft);
+     
+      // Вуса
+      const mustacheGeometry = new THREE.TorusGeometry(0.6, 0.1, 16, 48, Math.PI);
+      const mustacheMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff
+      });
+      const mustache = new THREE.Mesh(mustacheGeometry, mustacheMaterial);
+      mustache.position.set(0, 2.0, 0.6);
+      mustache.rotation.x = -Math.PI / 8;
+      santaModel.add(mustache);
+     
+      // Капелюх
+      const hatBaseGeometry = new THREE.CylinderGeometry(0.8, 0.8, 0.8, 32);
+      const hatBaseMaterial = new THREE.MeshStandardMaterial({
+        color: 0xcc0000,
+        roughness: 0.6
+      });
+      const hatBase = new THREE.Mesh(hatBaseGeometry, hatBaseMaterial);
+      hatBase.position.y = 2.9;
+      santaModel.add(hatBase);
+     
+      const hatTopGeometry = new THREE.ConeGeometry(0.7, 1.6, 32);
+      const hatTopMaterial = new THREE.MeshStandardMaterial({
+        color: 0xcc0000,
+        roughness: 0.6
+      });
+      const hatTop = new THREE.Mesh(hatTopGeometry, hatTopMaterial);
+      hatTop.position.y = 3.8;
+      santaModel.add(hatTop);
+     
+      const hatBallGeometry = new THREE.SphereGeometry(0.25, 32, 32);
+      const hatBallMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.2
+      });
+      const hatBall = new THREE.Mesh(hatBallGeometry, hatBallMaterial);
+      hatBall.position.y = 4.6;
+      santaModel.add(hatBall);
+     
+      // Руки
+      const leftArm = createImprovedArm();
+      leftArm.position.set(-1.6, 1.4, 0);
+      leftArm.rotation.z = Math.PI / 4;
+      leftArm.castShadow = true;
+      santaModel.add(leftArm);
+     
+      const rightArm = createImprovedArm();
+      rightArm.position.set(1.6, 1.4, 0);
+      rightArm.rotation.z = -Math.PI / 4;
+      rightArm.castShadow = true;
+      santaModel.add(rightArm);
+     
+      // Ноги
+      const legGeometry = new THREE.CylinderGeometry(0.35, 0.45, 1.6, 32);
+      const legMaterial = new THREE.MeshStandardMaterial({
+        color: 0x000000,
+        roughness: 0.9
+      });
+      const leftLeg = new THREE.Mesh(legGeometry, legMaterial);
+      leftLeg.position.set(-0.6, 0, 0);
+      leftLeg.castShadow = true;
+      const rightLeg = new THREE.Mesh(legGeometry, legMaterial);
+      rightLeg.position.set(0.6, 0, 0);
+      rightLeg.castShadow = true;
+      santaModel.add(leftLeg, rightLeg);
+     
+      const bootGeometry = new THREE.BoxGeometry(0.4, 0.5, 0.7);
+      const bootMaterial = new THREE.MeshStandardMaterial({
+        color: 0x8B4513,
+        roughness: 0.8
+      });
+     
+      const leftBoot = new THREE.Mesh(bootGeometry, bootMaterial);
+      leftBoot.position.set(-0.6, -1.0, 0.15);
+      leftBoot.castShadow = true;
+      const rightBoot = new THREE.Mesh(bootGeometry, bootMaterial);
+      rightBoot.position.set(0.6, -1.0, 0.15);
+      rightBoot.castShadow = true;
+      santaModel.add(leftBoot, rightBoot);
+     
+      // Ремінь
+      const beltGeometry = new THREE.CylinderGeometry(1.2, 1.2, 0.3, 32);
+      const beltMaterial = new THREE.MeshStandardMaterial({
+        color: 0x000000,
+        roughness: 0.5
+      });
+      const belt = new THREE.Mesh(beltGeometry, beltMaterial);
+      belt.position.y = 1.2;
+      santaModel.add(belt);
+     
+      const buckleGeometry = new THREE.BoxGeometry(0.4, 0.3, 0.15);
+      const buckleMaterial = new THREE.MeshStandardMaterial({
+        color: 0xFFD700,
+        emissive: 0xFFD700,
+        emissiveIntensity: 0.3
+      });
+      const buckle = new THREE.Mesh(buckleGeometry, buckleMaterial);
+      buckle.position.set(0, 1.2, 0.65);
+      santaModel.add(buckle);
+     
+      createRealisticSleigh();
+      createImprovedReindeers();
+      createRealisticGifts();
+     
+      santaModel.position.y = -2;
+      santaScene.add(santaModel);
+    }
+   
+    function createImprovedArm() {
+      const armGroup = new THREE.Group();
+     
+      const upperArmGeometry = new THREE.CylinderGeometry(0.2, 0.22, 1.0, 16);
+      const upperArmMaterial = new THREE.MeshStandardMaterial({
+        color: 0xcc0000,
+        roughness: 0.7
+      });
+      const upperArm = new THREE.Mesh(upperArmGeometry, upperArmMaterial);
+      upperArm.position.y = 0.5;
+      upperArm.castShadow = true;
+      armGroup.add(upperArm);
+     
+      const lowerArmGeometry = new THREE.CylinderGeometry(0.18, 0.2, 1.0, 16);
+      const lowerArm = new THREE.Mesh(lowerArmGeometry, upperArmMaterial);
+      lowerArm.position.y = -0.5;
+      lowerArm.castShadow = true;
+      armGroup.add(lowerArm);
+     
+      const handGeometry = new THREE.SphereGeometry(0.25, 32, 32);
+      const handMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffccaa,
+        roughness: 0.8
+      });
+      const hand = new THREE.Mesh(handGeometry, handMaterial);
+      hand.position.y = -1.0;
+      hand.castShadow = true;
+      armGroup.add(hand);
+     
+      return armGroup;
+    }
+   
+    function createRealisticSleigh() {
+      santaSleigh = new THREE.Group();
+      santaSleigh.castShadow = true;
+     
+      const baseGeometry = new THREE.BoxGeometry(5, 0.5, 2.5);
+      const baseMaterial = new THREE.MeshStandardMaterial({
+        color: 0x8B4513,
+        roughness: 0.8,
+        metalness: 0.2
+      });
+      const base = new THREE.Mesh(baseGeometry, baseMaterial);
+      base.castShadow = true;
+      santaSleigh.add(base);
+     
+      const sideGeometry = new THREE.BoxGeometry(0.4, 1.2, 2.5);
+      const sideMaterial = new THREE.MeshStandardMaterial({
+        color: 0xA0522D,
+        roughness: 0.7
+      });
+     
+      const leftSide = new THREE.Mesh(sideGeometry, sideMaterial);
+      leftSide.position.set(-2.6, 0.4, 0);
+      leftSide.castShadow = true;
+      const rightSide = new THREE.Mesh(sideGeometry, sideMaterial);
+      rightSide.position.set(2.6, 0.4, 0);
+      rightSide.castShadow = true;
+      santaSleigh.add(leftSide, rightSide);
+     
+      const runnerGeometry = new THREE.CylinderGeometry(0.12, 0.12, 4.5, 16);
+      const runnerMaterial = new THREE.MeshStandardMaterial({
+        color: 0x000000,
+        roughness: 0.3,
+        metalness: 0.7
+      });
+     
+      const leftRunner = new THREE.Mesh(runnerGeometry, runnerMaterial);
+      leftRunner.position.set(-2.3, -1.0, 0);
+      leftRunner.rotation.x = Math.PI / 2;
+      leftRunner.castShadow = true;
+      const rightRunner = new THREE.Mesh(runnerGeometry, runnerMaterial);
+      rightRunner.position.set(2.3, -1.0, 0);
+      rightRunner.rotation.x = Math.PI / 2;
+      rightRunner.castShadow = true;
+      santaSleigh.add(leftRunner, rightRunner);
+     
+      const decorColors = [0xFFD700, 0xFF0000, 0x00FF00, 0x0000FF];
+     
+      for (let i = 0; i < 6; i++) {
+        const decorGeometry = new THREE.SphereGeometry(0.15, 12, 12);
+        const decorMaterial = new THREE.MeshStandardMaterial({
+          color: decorColors[i % decorColors.length],
+          emissive: decorColors[i % decorColors.length],
+          emissiveIntensity: 0.2
+        });
+        const decor = new THREE.Mesh(decorGeometry, decorMaterial);
+        decor.position.set(-2.6 + i, 0.8, 1.1);
+        santaSleigh.add(decor);
+      }
+     
+      santaSleigh.position.set(0, -3, -8);
+      santaScene.add(santaSleigh);
+     
+      santaModel.position.set(0, 1.0, -0.5);
+      santaSleigh.add(santaModel);
+    }
+   
+    function createImprovedReindeers() {
+      for (let i = 0; i < 2; i++) {
+        const reindeer = new THREE.Group();
+        reindeer.castShadow = true;
+       
+        // Детальне тіло
+        const bodyGeometry = new THREE.CylinderGeometry(0.35, 0.4, 1.8, 32);
+        const bodyMaterial = new THREE.MeshStandardMaterial({
+          color: 0x8B4513,
+          roughness: 0.8
+        });
+        const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        body.castShadow = true;
+        reindeer.add(body);
+       
+        // Шия
+        const neckGeometry = new THREE.CylinderGeometry(0.2, 0.28, 1.0, 32);
+        const neck = new THREE.Mesh(neckGeometry, bodyMaterial);
+        neck.position.set(0, 1.6, 0.5);
+        neck.rotation.z = -0.3;
+        neck.castShadow = true;
+        reindeer.add(neck);
+       
+        // Голова
+        const headGeometry = new THREE.SphereGeometry(0.35, 32, 32);
+        const head = new THREE.Mesh(headGeometry, bodyMaterial);
+        head.position.set(0, 2.2, 1.0);
+        head.castShadow = true;
+        reindeer.add(head);
+       
+        // Морда
+        const snoutGeometry = new THREE.BoxGeometry(0.4, 0.25, 0.5);
+        const snout = new THREE.Mesh(snoutGeometry, bodyMaterial);
+        snout.position.set(0, 2.2, 1.3);
+        snout.castShadow = true;
+        reindeer.add(snout);
+       
+        // Роги з гілками
+        const antlerGeometry = new THREE.CylinderGeometry(0.03, 0.05, 0.5, 8);
+       
+        const leftAntler = new THREE.Mesh(antlerGeometry, bodyMaterial);
+        leftAntler.position.set(-0.25, 2.5, 1.0);
+        leftAntler.rotation.z = Math.PI / 6;
+        leftAntler.castShadow = true;
+        const rightAntler = new THREE.Mesh(antlerGeometry, bodyMaterial);
+        rightAntler.position.set(0.25, 2.5, 1.0);
+        rightAntler.rotation.z = -Math.PI / 6;
+        rightAntler.castShadow = true;
+        reindeer.add(leftAntler, rightAntler);
+       
+        // Додаткові гілки рогів
+        const leftBranch = new THREE.Mesh(antlerGeometry, bodyMaterial);
+        leftBranch.position.set(-0.3, 2.7, 1.0);
+        leftBranch.rotation.z = Math.PI / 4;
+        reindeer.add(leftBranch);
+        const rightBranch = new THREE.Mesh(antlerGeometry, bodyMaterial);
+        rightBranch.position.set(0.3, 2.7, 1.0);
+        rightBranch.rotation.z = -Math.PI / 4;
+        reindeer.add(rightBranch);
+       
+        // Очі
+        const eyeGeometry = new THREE.SphereGeometry(0.05, 16, 16);
+        const eyeMaterial = new THREE.MeshStandardMaterial({
+          color: 0x000000
+        });
+       
+        const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+        leftEye.position.set(-0.15, 2.25, 1.4);
+        const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+        rightEye.position.set(0.15, 2.25, 1.4);
+        reindeer.add(leftEye, rightEye);
+       
+        // Ноги
+        const legGeometry = new THREE.CylinderGeometry(0.07, 0.09, 1.2, 16);
+       
+        for (let j = 0; j < 4; j++) {
+          const leg = new THREE.Mesh(legGeometry, bodyMaterial);
+          const xPos = (j % 2 === 0) ? -0.25 : 0.25;
+          const zPos = (j < 2) ? -0.4 : 0.4;
+          leg.position.set(xPos, -0.6, zPos);
+          leg.castShadow = true;
+          reindeer.add(leg);
+        }
+       
+        // Грива
+        const maneGeometry = new THREE.ConeGeometry(0.2, 0.5, 16);
+        const maneMaterial = new THREE.MeshStandardMaterial({
+          color: 0x5D4037
+        });
+        const mane = new THREE.Mesh(maneGeometry, maneMaterial);
+        mane.position.set(0, 1.8, 0.3);
+        mane.rotation.x = Math.PI / 2;
+        mane.castShadow = true;
+        reindeer.add(mane);
+       
+        reindeer.position.set(i === 0 ? -4.5 : 4.5, -3, -12);
+        reindeer.rotation.y = i === 0 ? 0.3 : -0.3;
+       
+        const noseGeometry = new THREE.SphereGeometry(0.08, 16, 16);
+        const noseMaterial = new THREE.MeshStandardMaterial({
+          color: 0xff0000,
+          emissive: 0xff0000,
+          emissiveIntensity: 0.5
+        });
+        const nose = new THREE.Mesh(noseGeometry, noseMaterial);
+        nose.position.set(0, 2.2, 1.55);
+        reindeer.add(nose);
+       
+        const noseLight = new THREE.PointLight(0xff0000, 1.5, 3);
+        noseLight.position.set(0, 2.2, 1.55);
+        reindeer.add(noseLight);
+       
+        reindeer.group = reindeer;
+        reindeer.head = head;
+        reindeers.push(reindeer);
+        santaScene.add(reindeer);
+      }
+      document.getElementById('reindeerCount').textContent = reindeers.length;
+    }
+   
+    function createRealisticGifts() {
+      const giftColors = [
+        0xff0000, 0x00ff00, 0x0000ff,
+        0xffff00, 0xff00ff, 0x00ffff,
+        0xff7700, 0x7700ff, 0x00ff77,
+        0xff3333, 0x33ff33, 0x3333ff
+      ];
+     
+      for (let i = 0; i < 12; i++) {
+        const width = 0.5 + Math.random() * 0.5;
+        const height = 0.5 + Math.random() * 0.5;
+        const depth = 0.5 + Math.random() * 0.5;
+        const giftGroup = new THREE.Group();
+        giftGroup.castShadow = true;
+       
+        const giftGeometry = new THREE.BoxGeometry(width, height, depth);
+        const giftMaterial = new THREE.MeshStandardMaterial({
+          color: giftColors[i % giftColors.length],
+          roughness: 0.6
+        });
+        const gift = new THREE.Mesh(giftGeometry, giftMaterial);
+        gift.castShadow = true;
+        giftGroup.add(gift);
+       
+        const ribbonWidth = 0.1;
+        const ribbonGeometry = new THREE.BoxGeometry(width * 1.1, ribbonWidth, ribbonWidth);
+        const ribbonMaterial = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0xffffff,
+          emissiveIntensity: 0.1
+        });
+       
+        const horizontalRibbon = new THREE.Mesh(ribbonGeometry, ribbonMaterial);
+        giftGroup.add(horizontalRibbon);
+       
+        const verticalRibbon = new THREE.Mesh(ribbonGeometry, ribbonMaterial);
+        verticalRibbon.rotation.z = Math.PI / 2;
+        giftGroup.add(verticalRibbon);
+       
+        const depthRibbon = new THREE.Mesh(ribbonGeometry, ribbonMaterial);
+        depthRibbon.rotation.x = Math.PI / 2;
+        giftGroup.add(depthRibbon);
+       
+        const bowGeometry = new THREE.SphereGeometry(0.12, 16, 16);
+        const bowMaterial = new THREE.MeshStandardMaterial({
+          color: 0xffffff
+        });
+        const bow = new THREE.Mesh(bowGeometry, bowMaterial);
+        bow.position.y = height / 2;
+        giftGroup.add(bow);
+       
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 3 + Math.random() * 3;
+        giftGroup.position.set(
+          Math.cos(angle) * radius,
+          -2,
+          Math.sin(angle) * radius - 8
+        );
+       
+        giftGroup.rotation.set(
+          Math.random() * Math.PI,
+          Math.random() * Math.PI,
+          Math.random() * Math.PI
+        );
+       
+        santaGifts.push(giftGroup);
+        santaScene.add(giftGroup);
+      }
+      document.getElementById('giftCount').textContent = santaGifts.length;
+    }
+   
+    function createImprovedChristmasTree() {
+      christmasTree = new THREE.Group();
+     
+      const trunkGeometry = new THREE.CylinderGeometry(0.3, 0.4, 2, 32);
+      const trunkMaterial = new THREE.MeshStandardMaterial({
+        color: 0x8B4513,
+        roughness: 0.9
+      });
+      const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+      trunk.position.y = 1;
+      trunk.castShadow = true;
+      christmasTree.add(trunk);
+     
+      const branchColors = [0x228B22, 0x006400, 0x32CD32];
+      const branchHeights = [4, 3.5, 3, 2.5, 2, 1.5];
+      const branchRadii = [1.8, 1.6, 1.4, 1.2, 1.0, 0.7];
+     
+      for (let i = 0; i < branchHeights.length; i++) {
+        const branchGeometry = new THREE.ConeGeometry(branchRadii[i], branchHeights[i], 16);
+        const branchMaterial = new THREE.MeshStandardMaterial({
+          color: branchColors[i % branchColors.length],
+          roughness: 0.8
+        });
+        const branch = new THREE.Mesh(branchGeometry, branchMaterial);
+        branch.position.y = 2 + i * branchHeights[i] / 2;
+        branch.castShadow = true;
+        christmasTree.add(branch);
+      }
+     
+      const ornamentColors = [0xff0000, 0xffff00, 0x0000ff, 0xff00ff, 0x00ffff, 0xff8800];
+     
+      for (let i = 0; i < 30; i++) {
+        const size = 0.15 + Math.random() * 0.1;
+        const ornamentGeometry = new THREE.SphereGeometry(size, 16, 16);
+        const ornamentMaterial = new THREE.MeshStandardMaterial({
+          color: ornamentColors[Math.floor(Math.random() * ornamentColors.length)],
+          emissive: ornamentColors[Math.floor(Math.random() * ornamentColors.length)],
+          emissiveIntensity: 0.3
+        });
+        const ornament = new THREE.Mesh(ornamentGeometry, ornamentMaterial);
+       
+        const height = 1.5 + Math.random() * 5;
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 0.5 + Math.random() * 1.2;
+       
+        ornament.position.set(
+          Math.cos(angle) * radius,
+          height,
+          Math.sin(angle) * radius
+        );
+       
+        ornament.castShadow = true;
+        christmasTree.add(ornament);
+      }
+     
+      const starGeometry = new THREE.ConeGeometry(0.4, 0.8, 5);
+      const starMaterial = new THREE.MeshStandardMaterial({
+        color: 0xFFD700,
+        emissive: 0xFFD700,
+        emissiveIntensity: 0.5
+      });
+      const star = new THREE.Mesh(starGeometry, starMaterial);
+      star.position.y = 6;
+      star.rotation.x = Math.PI;
+      christmasTree.add(star);
+     
+      const starLight = new THREE.PointLight(0xFFD700, 1, 10);
+      starLight.position.set(0, 6, 0);
+      christmasTree.add(starLight);
+     
+      christmasTree.position.set(-10, -3, -5);
+      santaScene.add(christmasTree);
+    }
+   
+    function createSnowman() {
+      snowman = new THREE.Group();
+     
+      const bottomGeometry = new THREE.SphereGeometry(1, 32, 32);
+      const middleGeometry = new THREE.SphereGeometry(0.7, 32, 32);
+      const topGeometry = new THREE.SphereGeometry(0.5, 32, 32);
+      const snowMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.9
+      });
+     
+      const bottom = new THREE.Mesh(bottomGeometry, snowMaterial);
+      bottom.position.y = 1;
+      bottom.castShadow = true;
+      snowman.add(bottom);
+     
+      const middle = new THREE.Mesh(middleGeometry, snowMaterial);
+      middle.position.y = 2.2;
+      middle.castShadow = true;
+      snowman.add(middle);
+     
+      const top = new THREE.Mesh(topGeometry, snowMaterial);
+      top.position.y = 3.2;
+      top.castShadow = true;
+      snowman.add(top);
+     
+      const eyeGeometry = new THREE.SphereGeometry(0.05, 16, 16);
+      const eyeMaterial = new THREE.MeshStandardMaterial({
+        color: 0x000000
+      });
+     
+      const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+      leftEye.position.set(-0.15, 3.3, 0.4);
+      const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+      rightEye.position.set(0.15, 3.3, 0.4);
+      snowman.add(leftEye, rightEye);
+     
+      const noseGeometry = new THREE.ConeGeometry(0.05, 0.3, 16);
+      const noseMaterial = new THREE.MeshStandardMaterial({
+        color: 0xff8800
+      });
+      const nose = new THREE.Mesh(noseGeometry, noseMaterial);
+      nose.position.set(0, 3.2, 0.5);
+      nose.rotation.x = Math.PI / 6;
+      snowman.add(nose);
+     
+      const mouthGeometry = new THREE.TorusGeometry(0.2, 0.03, 16, 48, Math.PI);
+      const mouthMaterial = new THREE.MeshStandardMaterial({
+        color: 0x000000
+      });
+      const mouth = new THREE.Mesh(mouthGeometry, mouthMaterial);
+      mouth.position.set(0, 3.0, 0.4);
+      mouth.rotation.x = -Math.PI / 8;
+      snowman.add(mouth);
+     
+      const buttonGeometry = new THREE.SphereGeometry(0.06, 16, 16);
+      const buttonMaterial = new THREE.MeshStandardMaterial({
+        color: 0x000000
+      });
+     
+      for (let i = 0; i < 3; i++) {
+        const button = new THREE.Mesh(buttonGeometry, buttonMaterial);
+        button.position.set(0, 2.0 + i * 0.4, 0.7);
+        snowman.add(button);
+      }
+     
+      const hatGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.3, 16);
+      const hatMaterial = new THREE.MeshStandardMaterial({
+        color: 0x000000
+      });
+      const hat = new THREE.Mesh(hatGeometry, hatMaterial);
+      hat.position.y = 3.7;
+      snowman.add(hat);
+     
+      const hatBrimGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.05, 16);
+      const hatBrim = new THREE.Mesh(hatBrimGeometry, hatMaterial);
+      hatBrim.position.y = 3.55;
+      snowman.add(hatBrim);
+     
+      snowman.position.set(10, -3, -5);
+      santaScene.add(snowman);
+    }
+   
+    function createCandyCanes() {
+      const colors = [0xff0000, 0xffffff];
+     
+      for (let i = 0; i < 8; i++) {
+        const caneGroup = new THREE.Group();
+       
+        const height = 1.5 + Math.random() * 1;
+        const radius = 0.05;
+        const segments = 32;
+       
+        const caneGeometry = new THREE.CylinderGeometry(radius, radius, height, segments);
+        const caneMaterial = new THREE.MeshStandardMaterial({
+          color: 0xff0000,
+          roughness: 0.5
+        });
+       
+        const cane = new THREE.Mesh(caneGeometry, caneMaterial);
+        cane.position.y = height / 2;
+        cane.castShadow = true;
+        caneGroup.add(cane);
+       
+        const curveGeometry = new THREE.TorusGeometry(radius * 3, radius, 16, 48, Math.PI);
+        const curve = new THREE.Mesh(curveGeometry, caneMaterial);
+        curve.position.y = height;
+        curve.rotation.x = Math.PI / 2;
+        curve.castShadow = true;
+        caneGroup.add(curve);
+       
+        const angle = (i / 8) * Math.PI * 2;
+        const radiusPos = 6 + Math.random() * 3;
+        caneGroup.position.set(
+          Math.cos(angle) * radiusPos,
+          -2,
+          Math.sin(angle) * radiusPos - 8
+        );
+       
+        caneGroup.rotation.y = Math.random() * Math.PI * 2;
+       
+        candyCanes.push(caneGroup);
+        santaScene.add(caneGroup);
+      }
+    }
+   
+    function createFireplace() {
+      fireplace = new THREE.Group();
+     
+      const baseGeometry = new THREE.BoxGeometry(3, 2, 2);
+      const baseMaterial = new THREE.MeshStandardMaterial({
+        color: 0x8B4513,
+        roughness: 0.8
+      });
+      const base = new THREE.Mesh(baseGeometry, baseMaterial);
+      base.position.y = 1;
+      base.castShadow = true;
+      fireplace.add(base);
+     
+      const fireGeometry = new THREE.BoxGeometry(2, 1, 1.5);
+      const fireMaterial = new THREE.MeshBasicMaterial({
+        color: 0xff6600,
+        transparent: true,
+        opacity: 0.8,
+        emissive: 0xff6600,
+        emissiveIntensity: 0.5
+      });
+      const fire = new THREE.Mesh(fireGeometry, fireMaterial);
+      fire.position.set(0, 0.5, 0.3);
+      fireplace.add(fire);
+     
+      const fireParticlesGeometry = new THREE.BufferGeometry();
+      const fireParticlesCount = 50;
+      const firePositions = new Float32Array(fireParticlesCount * 3);
+      const fireSizes = new Float32Array(fireParticlesCount);
+     
+      for (let i = 0; i < fireParticlesCount; i++) {
+        firePositions[i * 3] = (Math.random() - 0.5) * 2;
+        firePositions[i * 3 + 1] = Math.random() * 1.5;
+        firePositions[i * 3 + 2] = (Math.random() - 0.5) * 1.5 + 0.3;
+        fireSizes[i] = Math.random() * 0.2 + 0.1;
+      }
+     
+      fireParticlesGeometry.setAttribute('position', new THREE.BufferAttribute(firePositions, 3));
+      fireParticlesGeometry.setAttribute('size', new THREE.BufferAttribute(fireSizes, 1));
+     
+      const fireParticlesMaterial = new THREE.PointsMaterial({
+        size: 0.1,
+        color: 0xff3300,
+        transparent: true,
+        opacity: 0.7,
+        blending: THREE.AdditiveBlending
+      });
+     
+      const fireParticles = new THREE.Points(fireParticlesGeometry, fireParticlesMaterial);
+      fireplace.add(fireParticles);
+     
+      fireplace.position.set(0, -3, 5);
+      fireplace.rotation.y = Math.PI;
+      santaScene.add(fireplace);
+     
+      const fireLight = new THREE.PointLight(0xff6600, 2, 15);
+      fireLight.position.set(0, 0.5, 0.3);
+      fireplace.add(fireLight);
+    }
+   
+    function startAutoWaveAnimation() {
+      autoWaveInterval = setInterval(() => {
+        performRealisticWave();
+      }, 6000);
+    }
+   
+    function performRealisticWave() {
+      const rightArm = santaModel.children[6];
+      const leftArm = santaModel.children[7];
+     
+      if (!rightArm || !leftArm) return;
+     
+      const originalRightRotation = rightArm.rotation.z;
+      const originalLeftRotation = leftArm.rotation.z;
+     
+      let progress = 0;
+      function wave() {
+        progress += 0.03;
+       
+        rightArm.rotation.z = originalRightRotation + Math.sin(progress * Math.PI) * 0.6;
+        leftArm.rotation.z = originalLeftRotation + Math.sin(progress * Math.PI) * 0.3;
+        santaModel.rotation.y = Math.sin(progress * Math.PI) * 0.1;
+       
+        if (progress < 2) {
+          requestAnimationFrame(wave);
+        } else {
+          rightArm.rotation.z = originalRightRotation;
+          leftArm.rotation.z = originalLeftRotation;
+          santaModel.rotation.y = 0;
+        }
+      }
+      wave();
+    }
+   
+    function createSnowParticlesSanta() {
+      const particleCount = 2000;
+      const particles = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      const velocities = new Float32Array(particleCount * 3);
+     
+      for (let i = 0; i < particleCount; i++) {
+        const i3 = i * 3;
+        positions[i3] = THREE.MathUtils.randFloatSpread(80);
+        positions[i3 + 1] = THREE.MathUtils.randFloatSpread(50) + 10;
+        positions[i3 + 2] = THREE.MathUtils.randFloatSpread(80);
+       
+        velocities[i3] = THREE.MathUtils.randFloatSpread(0.02);
+        velocities[i3 + 1] = -0.1 - Math.random() * 0.2;
+        velocities[i3 + 2] = THREE.MathUtils.randFloatSpread(0.02);
+      }
+     
+      particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      particles.setAttribute('velocity', new THREE.BufferAttribute(velocities, 3));
+     
+      const particleMaterial = new THREE.PointsMaterial({
+        size: 0.15,
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending
+      });
+     
+      particleSystem = new THREE.Points(particles, particleMaterial);
+      santaScene.add(particleSystem);
+    }
+   
+    function openSantaWindow() {
+      const santaWindow = document.getElementById('santaWindow');
+      santaWindow.classList.add('active');
+     
+      addFloatingText("🎄 Вітаю з перемогою!", "#4ad5ff");
+      setTimeout(() => addFloatingText("🎁 Веселих свят!", "#ffcc00"), 2000);
+     
+      if (!santaScene) {
+        initSantaScene();
+      }
+    }
+   
+    function closeSantaWindow() {
+      const santaWindow = document.getElementById('santaWindow');
+      santaWindow.classList.remove('active');
+     
+      addFloatingText("👋 До побачення!", "#ff5555");
+     
+      if (autoWaveInterval) {
+        clearInterval(autoWaveInterval);
+        autoWaveInterval = null;
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
